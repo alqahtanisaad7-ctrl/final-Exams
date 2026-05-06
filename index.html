@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>جداول الاختبارات النهائية</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    min-height: 100vh;
+    color: #fff;
+    padding: 20px;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  h1 {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 8px;
+    background: linear-gradient(90deg, #f7971e, #ffd200);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #aaa;
+    margin-bottom: 30px;
+    font-size: 0.95rem;
+  }
+
+  .search-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+  }
+
+  .search-box input {
+    flex: 1;
+    padding: 14px 20px;
+    border-radius: 50px;
+    border: 2px solid #f7971e;
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-size: 1.1rem;
+    outline: none;
+    transition: all 0.3s;
+    min-width: 200px;
+  }
+
+  .search-box input:focus {
+    background: rgba(247,151,30,0.15);
+    box-shadow: 0 0 20px rgba(247,151,30,0.4);
+  }
+
+  .search-box input::placeholder { color: #888; }
+
+  .btn {
+    padding: 14px 28px;
+    border-radius: 50px;
+    border: none;
+    background: linear-gradient(90deg, #f7971e, #ffd200);
+    color: #1a1a2e;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .btn:hover { transform: scale(1.05); box-shadow: 0 5px 20px rgba(247,151,30,0.5); }
+
+  .btn-clear {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+
+  .btn-clear:hover { background: rgba(255,0,0,0.2); box-shadow: 0 5px 20px rgba(255,0,0,0.3); }
+
+  /* Quick filter buttons */
+  .quick-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 25px;
+    justify-content: center;
+  }
+
+  .quick-btn {
+    padding: 7px 16px;
+    border-radius: 50px;
+    border: 1px solid rgba(247,151,30,0.5);
+    background: rgba(247,151,30,0.1);
+    color: #ffd200;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .quick-btn:hover, .quick-btn.active {
+    background: linear-gradient(90deg, #f7971e, #ffd200);
+    color: #1a1a2e;
+    font-weight: bold;
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+  }
+
+  .stat-card {
+    flex: 1;
+    min-width: 120px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .stat-card .num {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #ffd200;
+  }
+
+  .stat-card .lbl { font-size: 0.8rem; color: #aaa; margin-top: 4px; }
+
+  /* Profile card */
+  .profile-card {
+    background: rgba(255,255,255,0.06);
+    border: 2px solid rgba(247,151,30,0.6);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 25px;
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .profile-card.visible { display: block; }
+
+  .profile-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .avatar {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f7971e, #ffd200);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: #1a1a2e;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  .profile-info h2 { font-size: 1.5rem; color: #ffd200; }
+  .profile-info p { color: #aaa; font-size: 0.9rem; margin-top: 4px; }
+
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+  .badge {
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: bold;
+  }
+
+  .badge-sessions { background: rgba(99,179,237,0.2); color: #63b3ed; border: 1px solid #63b3ed; }
+  .badge-trainees { background: rgba(72,187,120,0.2); color: #48bb78; border: 1px solid #48bb78; }
+  .badge-chairs { background: rgba(237,137,54,0.2); color: #ed8936; border: 1px solid #ed8936; }
+
+  /* Day cards */
+  .day-section { margin-bottom: 20px; }
+
+  .day-header {
+    background: linear-gradient(90deg, rgba(247,151,30,0.3), transparent);
+    border-right: 4px solid #f7971e;
+    padding: 10px 18px;
+    border-radius: 10px 0 0 10px;
+    margin-bottom: 12px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #ffd200;
+  }
+
+  .session-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+
+  .session-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 16px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .session-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 4px;
+    height: 100%;
+  }
+
+  .session-card.period-1::before { background: #63b3ed; }
+  .session-card.period-2::before { background: #68d391; }
+
+  .session-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    border-color: rgba(247,151,30,0.4);
+  }
+
+  .session-time {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .period-badge {
+    padding: 3px 12px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: bold;
+  }
+
+  .period-1-badge { background: rgba(99,179,237,0.2); color: #63b3ed; }
+  .period-2-badge { background: rgba(104,211,145,0.2); color: #68d391; }
+
+  .session-card h3 {
+    font-size: 1rem;
+    color: #fff;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  .session-meta { display: flex; flex-direction: column; gap: 5px; }
+
+  .meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: #ccc;
+  }
+
+  .meta-icon { width: 18px; text-align: center; flex-shrink: 0; }
+
+  .role-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 50px;
+    font-size: 0.72rem;
+    margin-top: 8px;
+    font-weight: bold;
+  }
+
+  .role-chair { background: rgba(237,137,54,0.25); color: #ed8936; border: 1px solid #ed8936; }
+  .role-monitor { background: rgba(160,174,192,0.2); color: #a0aec0; border: 1px solid #718096; }
+
+  /* No results */
+  .no-results {
+    text-align: center;
+    padding: 50px;
+    color: #888;
+    display: none;
+  }
+
+  .no-results.visible { display: block; }
+  .no-results .icon { font-size: 4rem; margin-bottom: 15px; }
+
+  /* Welcome screen */
+  .welcome {
+    text-align: center;
+    padding: 50px 20px;
+  }
+
+  .welcome .icon { font-size: 5rem; margin-bottom: 20px; }
+  .welcome h2 { color: #ffd200; margin-bottom: 10px; }
+  .welcome p { color: #888; }
+
+  /* All monitors list */
+  .all-monitors {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin-bottom: 25px;
+  }
+
+  .monitor-chip {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .monitor-chip:hover {
+    background: rgba(247,151,30,0.15);
+    border-color: #f7971e;
+    transform: scale(1.02);
+  }
+
+  .monitor-chip .chip-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  .monitor-chip .chip-name { font-size: 0.88rem; color: #ddd; }
+  .monitor-chip .chip-count { font-size: 0.75rem; color: #f7971e; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .highlight { background: rgba(255,210,0,0.25); border-radius: 4px; padding: 0 3px; color: #ffd200; }
+
+  /* Print / export hint */
+  .export-bar {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+  }
+
+  .btn-export {
+    padding: 8px 18px;
+    border-radius: 50px;
+    border: 1px solid rgba(99,179,237,0.5);
+    background: rgba(99,179,237,0.1);
+    color: #63b3ed;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-export:hover { background: rgba(99,179,237,0.25); }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    .search-box, .quick-filters, .export-bar, .all-monitors { display: none; }
+    .profile-card { border-color: #333; }
+    .session-card { border-color: #ccc; break-inside: avoid; }
+  }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 1.4rem; }
+    .session-cards { grid-template-columns: 1fr; }
+    .stats-bar { gap: 8px; }
+    .stat-card .num { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>🎓 جداول الاختبارات النهائية</h1>
+  <p class="subtitle">ابحث باسم المراقب لعرض جميع لجانه وجداوله</p>
+
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="🔍  اكتب اسم المراقب ..." oninput="searchMonitor()" onkeydown="if(event.key==='Enter') searchMonitor()">
+    <button class="btn btn-clear" onclick="clearSearch()">✕ مسح</button>
+  </div>
+
+  <div class="quick-filters" id="quickFilters"></div>
+
+  <div id="statsBar" class="stats-bar" style="display:none"></div>
+
+  <div id="exportBar" class="export-bar" style="display:none">
+    <button class="btn-export" onclick="window.print()">🖨️ طباعة</button>
+    <button class="btn-export" onclick="copySchedule()">📋 نسخ الجدول</button>
+  </div>
+
+  <div id="profileCard" class="profile-card"></div>
+  <div id="resultsContainer"></div>
+  <div id="noResults" class="no-results">
+    <div class="icon">🔍</div>
+    <h2>لا توجد نتائج</h2>
+    <p>تأكد من كتابة الاسم بشكل صحيح</p>
+  </div>
+
+  <div id="welcomeScreen" class="welcome">
+    <div class="icon">📋</div>
+    <h2>مرحباً بك في نظام جداول الاختبارات</h2>
+    <p>اختر مراقباً من القائمة أو ابحث باسمه مباشرة</p>
+    <br>
+    <h3 style="color:#ffd200; margin-bottom:15px;">جميع المراقبين</h3>
+    <div class="all-monitors" id="allMonitorsList"></div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+//  B I A N A T  (كل البيانات من الملف)
+// ============================================================
+const data = [
+
+  // ==================== الأحد 1447/12/21 ====================
+  {day:"الأحد", date:"1447/12/21 هـ", period:"الأولى 08:00", course:"نظام الإشعال", section:"53414", trainees:31, hall:"1550610107", monitors:["سلطان الشهراني"], chair:"م. محمد بهوش"},
+  {day:"الأحد", date:"1447/12/21 هـ", period:"الأولى 08:00", course:"نظام الإشعال", section:"53412", trainees:20, hall:"1550610107", monitors:["فارس دولان"], chair:""},
+  {day:"الأحد", date:"1447/12/21 هـ", period:"الأولى 08:00", course:"نظام الإشعال", section:"53418", trainees:20, hall:"1550610107", monitors:["مازن الزهراني"], chair:""},
+  {day:"الأحد", date:"1447/12/21 هـ", period:"الأولى 08:00", course:"نظم تشغيل2", section:"51849", trainees:30, hall:"الأنشطة", monitors:["حسن مشافي","أحمد الشهري"], chair:"م. سعيد ال عمرة"},
+  {day:"الأحد", date:"1447/12/21 هـ", period:"الأولى 08:00", course:"نظم تشغيل2", section:"51786", trainees:27, hall:"الأنشطة", monitors:["سعد ال سفران"], chair:""},
+
+  {day:"الأحد", date:"1447/12/21 هـ", period:"الثانية 10:00", course:"التأهيل للشهادات الاحترافية", section:"51804", trainees:29, hall:"1550210111", monitors:["سعيد محسن"], chair:"م. سعيد ال عمرة"},
+  {day:"الأحد", date:"1447/12/21 هـ", period:"الثانية 10:00", course:"التأهيل للشهادات الاحترافية", section:"51804", trainees:29, hall:"1550210111", monitors:["يحي راجح"], chair:""},
+  {day:"الأحد", date:"1447/12/21 هـ", period:"الثانية 10:00", course:"التأهيل للشهادات الاحترافية", section:"51864", trainees:31, hall:"1550210104", monitors:["ضيف الله القرني"], chair:""},
+  {day:"الأحد", date:"1447/12/21 هـ", period:"الثانية 10:00", course:"التأهيل للشهادات الاحترافية", section:"51864", trainees:31, hall:"1550210104", monitors:["أحمد القحطاني"], chair:""},
+  {day:"الأحد", date:"1447/12/21 هـ", period:"الثانية 10:00", course:"التوجية والتحويل 1", section:"51123", trainees:25, hall:"الأنشطة", monitors:["مساعد الحارثي"], chair:""},
+  {day:"الأحد", date:"1447/12/21 هـ", period:"الثانية 10:00", course:"التوجية والتحويل 1", section:"51215", trainees:29, hall:"الأنشطة", monitors:["سعد علي القحطاني","منصور القحطاني"], chair:""},
+  {day:"الأحد", date:"1447/12/21 هـ", period:"الثانية 10:00", course:"تخطيط وإدارة ورش السيارات", section:"53610", trainees:36, hall:"1550610107", monitors:["ماهر الحربي","أحمد مباركي"], chair:"م. محمد بهوش"},
+
+  // المعهد - الأحد
+  {day:"الأحد", date:"1447/12/21 هـ", period:"الأولى 08:00", course:"رياضيات 2", section:"الثاني", trainees:null, hall:"1550510108", monitors:["فيصل معوضة"], chair:"عبدالخالق ال سحمان", institute:true},
+  {day:"الأحد", date:"1447/12/21 هـ", period:"الثانية 10:00", course:"مهارات التواصل", section:"الثاني", trainees:null, hall:"1550510108", monitors:["عبدالرحمن طوهري"], chair:"عبدالخالق ال سحمان", institute:true},
+
+  // ==================== الاثنين 1447/12/22 ====================
+  {day:"الاثنين", date:"1447/12/22 هـ", period:"الأولى 08:00", course:"دراسات إسلامية 101", section:"43536", trainees:31, hall:"1550210104", monitors:["خالد عدينان","ذاكر محمد قاسم"], chair:"أ. محمد مشبب"},
+  {day:"الاثنين", date:"1447/12/22 هـ", period:"الأولى 08:00", course:"دراسات إسلامية 101", section:"43725", trainees:36, hall:"1550210111", monitors:["سعد ال سفران","فارس دولان"], chair:""},
+  {day:"الاثنين", date:"1447/12/22 هـ", period:"الأولى 08:00", course:"دراسات إسلامية 101", section:"43484", trainees:37, hall:"الأنشطة", monitors:["ذاكر محمد قاسم","علي ال جزاع"], chair:""},
+  {day:"الاثنين", date:"1447/12/22 هـ", period:"الأولى 08:00", course:"دراسات إسلامية 101", section:"43693", trainees:33, hall:"الأنشطة", monitors:["سلطان الشهراني"], chair:""},
+  {day:"الاثنين", date:"1447/12/22 هـ", period:"الأولى 08:00", course:"دراسات إسلامية 101", section:"43556", trainees:27, hall:"1550610107", monitors:["حسن مشافي","علي أبو سبعه"], chair:""},
+  {day:"الاثنين", date:"1447/12/22 هـ", period:"الأولى 08:00", course:"دراسات إسلامية 101", section:"43659", trainees:42, hall:"1550610107", monitors:["منصور القحطاني"], chair:""},
+
+  {day:"الاثنين", date:"1447/12/22 هـ", period:"الثانية 10:00", course:"نظام الوقود (بنزين)", section:"53510", trainees:22, hall:"الأنشطة", monitors:["مازن الزهراني","سعيد محسن"], chair:"م. محمد بهوش"},
+  {day:"الاثنين", date:"1447/12/22 هـ", period:"الثانية 10:00", course:"نظام الوقود (بنزين)", section:"53512", trainees:17, hall:"الأنشطة", monitors:["علي أبو سبعه"], chair:""},
+  {day:"الاثنين", date:"1447/12/22 هـ", period:"الثانية 10:00", course:"نظام وقود (ديزل)", section:"53540", trainees:32, hall:"1550210104", monitors:["أحمد الشهري","خالد عدينان"], chair:""},
+  {day:"الاثنين", date:"1447/12/22 هـ", period:"الثانية 10:00", course:"محركات السيارات", section:"53475", trainees:25, hall:"1550610107", monitors:["أحمد القحطاني"], chair:""},
+  {day:"الاثنين", date:"1447/12/22 هـ", period:"الثانية 10:00", course:"محركات السيارات", section:"53479", trainees:22, hall:"1550610107", monitors:["ماهر الحربي"], chair:""},
+  {day:"الاثنين", date:"1447/12/22 هـ", period:"الثانية 10:00", course:"محركات السيارات", section:"53478", trainees:26, hall:"1550610107", monitors:["ضيف الله القرني"], chair:""},
+  {day:"الاثنين", date:"1447/12/22 هـ", period:"الثانية 10:00", course:"مقدمة في أمن الشبكات", section:"51775", trainees:28, hall:"1550210111", monitors:["يحي راجح","أحمد مباركي"], chair:"م. سعيد ال عمرة"},
+  {day:"الاثنين", date:"1447/12/22 هـ", period:"الثانية 10:00", course:"مقدمة في أمن الشبكات", section:"51841", trainees:30, hall:"1550210207", monitors:["مساعد الحارثي","سعد علي القحطاني"], chair:""},
+
+  // المعهد - الاثنين
+  {day:"الاثنين", date:"1447/12/22 هـ", period:"الأولى 08:00", course:"لغة عربية", section:"الثاني", trainees:null, hall:"1550510108", monitors:["عبدالرحمن طوهري"], chair:"عبدالخالق ال سحمان", institute:true},
+  {day:"الاثنين", date:"1447/12/22 هـ", period:"الثانية 10:00", course:"سلوك مهني", section:"الثاني", trainees:null, hall:"1550510108", monitors:["فيصل معوضة"], chair:"عبدالخالق ال سحمان", institute:true},
+
+  // ==================== الثلاثاء 1447/12/23 ====================
+  {day:"الثلاثاء", date:"1447/12/23 هـ", period:"الأولى 08:00", course:"الكتابة الفنية 101", section:"43468", trainees:35, hall:"1550210104", monitors:["علي أبو سبعه","ذاكر محمد قاسم"], chair:"أ. محمد مشبب"},
+  {day:"الثلاثاء", date:"1447/12/23 هـ", period:"الأولى 08:00", course:"الكتابة الفنية 101", section:"43523", trainees:29, hall:"1550210111", monitors:["فارس دولان"], chair:""},
+  {day:"الثلاثاء", date:"1447/12/23 هـ", period:"الأولى 08:00", course:"الكتابة الفنية 101", section:"43726", trainees:34, hall:"الأنشطة", monitors:["سلطان الشهراني","خالد عدينان"], chair:""},
+  {day:"الثلاثاء", date:"1447/12/23 هـ", period:"الأولى 08:00", course:"الكتابة الفنية 101", section:"43651", trainees:40, hall:"الأنشطة", monitors:["علي ال جزاع"], chair:""},
+  {day:"الثلاثاء", date:"1447/12/23 هـ", period:"الأولى 08:00", course:"الكتابة الفنية 101", section:"43699", trainees:31, hall:"1550610107", monitors:["سعد ال سفران","فارس دولان"], chair:""},
+  {day:"الثلاثاء", date:"1447/12/23 هـ", period:"الأولى 08:00", course:"الكتابة الفنية 101", section:"43559", trainees:26, hall:"1550610107", monitors:["سلمان الشهراني"], chair:""},
+  {day:"الثلاثاء", date:"1447/12/23 هـ", period:"الأولى 08:00", course:"تشخيص الأعطال", section:"53604", trainees:32, hall:"1550310108", monitors:["حسن مشافي"], chair:"م. محمد بهوش"},
+
+  {day:"الثلاثاء", date:"1447/12/23 هـ", period:"الثانية 10:00", course:"انجليزي 102", section:"43519", trainees:32, hall:"1550210104", monitors:["يحي راجح","ماهر الحربي"], chair:"أ. محمد مشبب"},
+  {day:"الثلاثاء", date:"1447/12/23 هـ", period:"الثانية 10:00", course:"انجليزي 102", section:"43732", trainees:27, hall:"1550220207", monitors:["ضيف الله القرني","سعد ال سفران"], chair:""},
+  {day:"الثلاثاء", date:"1447/12/23 هـ", period:"الثانية 10:00", course:"انجليزي 102", section:"43760", trainees:34, hall:"1550210111", monitors:["أحمد القحطاني","ذاكر محمد قاسم"], chair:""},
+  {day:"الثلاثاء", date:"1447/12/23 هـ", period:"الثانية 10:00", course:"انجليزي 102", section:"43767", trainees:28, hall:"1550310108", monitors:["أحمد مباركي","منصور القحطاني"], chair:""},
+  {day:"الثلاثاء", date:"1447/12/23 هـ", period:"الثانية 10:00", course:"انجليزي 102", section:"43545", trainees:28, hall:"الأنشطة", monitors:["سعد علي القحطاني","مساعد الحارثي"], chair:""},
+  {day:"الثلاثاء", date:"1447/12/23 هـ", period:"الثانية 10:00", course:"انجليزي 102", section:"43471", trainees:34, hall:"الأنشطة", monitors:["علي أبو سبعه"], chair:""},
+  {day:"الثلاثاء", date:"1447/12/23 هـ", period:"الثانية 10:00", course:"انجليزي 204", section:"43582", trainees:27, hall:"1550610107", monitors:["علي ال جزاع","خالد عدينان"], chair:""},
+  {day:"الثلاثاء", date:"1447/12/23 هـ", period:"الثانية 10:00", course:"انجليزي 204", section:"43578", trainees:30, hall:"1550610107", monitors:["خالد ال مرتفع"], chair:""},
+
+  // المعهد - الثلاثاء
+  {day:"الثلاثاء", date:"1447/12/23 هـ", period:"الأولى 08:00", course:"لغة انجليزية 2", section:"الثاني", trainees:null, hall:"1550510108", monitors:["فيصل معوضة"], chair:"عبدالخالق ال سحمان", institute:true},
+  {day:"الثلاثاء", date:"1447/12/23 هـ", period:"الثانية 10:00", course:"تفكير ناقد", section:"الثاني", trainees:null, hall:"1550510108", monitors:["عبدالرحمن طوهري"], chair:"عبدالخالق ال سحمان", institute:true},
+
+  // ==================== الأربعاء 1447/12/24 ====================
+  {day:"الأربعاء", date:"1447/12/24 هـ", period:"الأولى 08:00", course:"أساسيات ريادة الاعمال", section:"43476", trainees:37, hall:"1550210111", monitors:["سلطان الشهراني","ضيف الله القرني"], chair:"أ. محمد مشبب"},
+  {day:"الأربعاء", date:"1447/12/24 هـ", period:"الأولى 08:00", course:"أساسيات ريادة الاعمال", section:"43530", trainees:22, hall:"1550310108", monitors:["مازن الزهراني","سعد علي القحطاني"], chair:""},
+  {day:"الأربعاء", date:"1447/12/24 هـ", period:"الأولى 08:00", course:"أساسيات ريادة الاعمال", section:"43764", trainees:31, hall:"1550210104", monitors:["حسن مشافي","أحمد الشهري"], chair:""},
+  {day:"الأربعاء", date:"1447/12/24 هـ", period:"الأولى 08:00", course:"أساسيات ريادة الاعمال", section:"43552", trainees:25, hall:"1550220207", monitors:["أحمد القحطاني","فارس دولان"], chair:""},
+  {day:"الأربعاء", date:"1447/12/24 هـ", period:"الأولى 08:00", course:"أساسيات ريادة الاعمال", section:"43772", trainees:29, hall:"الأنشطة", monitors:["منصور القحطاني","مساعد الحارثي"], chair:""},
+  {day:"الأربعاء", date:"1447/12/24 هـ", period:"الأولى 08:00", course:"أساسيات ريادة الاعمال", section:"43755", trainees:27, hall:"الأنشطة", monitors:["ماهر الحربي"], chair:""},
+  {day:"الأربعاء", date:"1447/12/24 هـ", period:"الأولى 08:00", course:"ريادة الاعمال في مجال المركبات", section:"53630", trainees:24, hall:"1550610107", monitors:["سعيد محسن","يحي راجح"], chair:"م. محمد بهوش"},
+  {day:"الأربعاء", date:"1447/12/24 هـ", period:"الأولى 08:00", course:"ريادة الاعمال في مجال المركبات", section:"53627", trainees:15, hall:"1550610107", monitors:["عبدالرحمن طوهري"], chair:""},
+
+  {day:"الأربعاء", date:"1447/12/24 هـ", period:"الثانية 10:00", course:"تجميع الحاسب وتشغيله", section:"50389", trainees:31, hall:"1550210111", monitors:["أحمد مباركي","سعد ال سفران"], chair:"م. سعيد ال عمرة"},
+  {day:"الأربعاء", date:"1447/12/24 هـ", period:"الثانية 10:00", course:"تجميع الحاسب وتشغيله", section:"50359", trainees:29, hall:"1550210104", monitors:["حسن مشافي","أحمد الشهري"], chair:""},
+  {day:"الأربعاء", date:"1447/12/24 هـ", period:"الثانية 10:00", course:"تجميع الحاسب وتشغيله", section:"50400", trainees:23, hall:"1550610107", monitors:["خالد عدينان","علي أبو سبعه"], chair:""},
+  {day:"الأربعاء", date:"1447/12/24 هـ", period:"الثانية 10:00", course:"تجميع الحاسب وتشغيله", section:"49966", trainees:26, hall:"1550610107", monitors:["فيصل معوضة"], chair:""},
+  {day:"الأربعاء", date:"1447/12/24 هـ", period:"الثانية 10:00", course:"نظم تشغيل 1", section:"51163", trainees:31, hall:"1550510108", monitors:["علي ال جزاع","ذاكر محمد قاسم"], chair:""},
+  {day:"الأربعاء", date:"1447/12/24 هـ", period:"الثانية 10:00", course:"نظم تشغيل 1", section:"51108", trainees:28, hall:"1550510108", monitors:["فارس دولان"], chair:""},
+  {day:"الأربعاء", date:"1447/12/24 هـ", period:"الثانية 10:00", course:"نظام الفرامل", section:"53439", trainees:33, hall:"الأنشطة", monitors:["عبدالرحمن طوهري"], chair:"م. محمد بهوش"},
+  {day:"الأربعاء", date:"1447/12/24 هـ", period:"الثانية 10:00", course:"نظام الفرامل", section:"53436", trainees:26, hall:"الأنشطة", monitors:["سلطان الشهراني"], chair:""},
+  {day:"الأربعاء", date:"1447/12/24 هـ", period:"الثانية 10:00", course:"نظام الفرامل", section:"53433", trainees:24, hall:"الأنشطة", monitors:["مازن الزهراني"], chair:""},
+
+  // المعهد - الأربعاء
+  {day:"الأربعاء", date:"1447/12/24 هـ", period:"الأولى 08:00", course:"ثقافة إسلامية", section:"الثاني", trainees:null, hall:"1550510108", monitors:["فيصل معوضة"], chair:"عبدالخالق ال سحمان", institute:true},
+
+  // ==================== الخميس 1447/12/25 ====================
+  {day:"الخميس", date:"1447/12/25 هـ", period:"الأولى 08:00", course:"ريادة أعمال الحاسب وتقنية المعلومات 212", section:"51224", trainees:28, hall:"الأنشطة", monitors:["سعيد محسن","ماهر الحربي"], chair:"م. سعيد ال عمرة"},
+  {day:"الخميس", date:"1447/12/25 هـ", period:"الأولى 08:00", course:"ريادة أعمال الحاسب وتقنية المعلومات 212", section:"51136", trainees:27, hall:"الأنشطة", monitors:["أحمد مباركي"], chair:""},
+  {day:"الخميس", date:"1447/12/25 هـ", period:"الأولى 08:00", course:"السلامة والصحة المهنية", section:"70600", trainees:19, hall:"1550510108", monitors:["يحي راجح","منصور القحطاني"], chair:"م. محمد بهوش"},
+  {day:"الخميس", date:"1447/12/25 هـ", period:"الأولى 08:00", course:"السلامة والصحة المهنية", section:"53378", trainees:26, hall:"1550510108", monitors:["ضيف الله القرني"], chair:""},
+  {day:"الخميس", date:"1447/12/25 هـ", period:"الأولى 08:00", course:"السلامة والصحة المهنية", section:"53393", trainees:39, hall:"1550610107", monitors:["سعد علي القحطاني","أحمد القحطاني"], chair:""},
+  {day:"الخميس", date:"1447/12/25 هـ", period:"الأولى 08:00", course:"السلامة والصحة المهنية", section:"53350", trainees:31, hall:"1550610107", monitors:["مساعد الحارثي"], chair:""},
+
+  {day:"الخميس", date:"1447/12/25 هـ", period:"الثانية 10:00", course:"الرياضيات 121 (مكانيكا)", section:"43684", trainees:26, hall:"1550210111", monitors:["سلطان الشهراني","علي أبو سبعه"], chair:"أ. محمد مشبب"},
+  {day:"الخميس", date:"1447/12/25 هـ", period:"الثانية 10:00", course:"الرياضيات 121 (مكانيكا)", section:"43711", trainees:33, hall:"1550210104", monitors:["خالد عدينان","فيصل معوضة"], chair:""},
+  {day:"الخميس", date:"1447/12/25 هـ", period:"الثانية 10:00", course:"الرياضيات 121 (مكانيكا)", section:"43621", trainees:26, hall:"1550220207", monitors:["علي ال جزاع","ذاكر محمد قاسم"], chair:""},
+  {day:"الخميس", date:"1447/12/25 هـ", period:"الثانية 10:00", course:"نظام نقل القدرة", section:"53452", trainees:24, hall:"1550510108", monitors:["فارس دولان","مازن الزهراني"], chair:"م. محمد بهوش"},
+  {day:"الخميس", date:"1447/12/25 هـ", period:"الثانية 10:00", course:"نظام نقل القدرة", section:"53456", trainees:29, hall:"الأنشطة", monitors:["عبدالرحمن طوهري","سعد ال سفران"], chair:""},
+  {day:"الخميس", date:"1447/12/25 هـ", period:"الثانية 10:00", course:"نظام نقل القدرة", section:"53454", trainees:28, hall:"الأنشطة", monitors:["حسن مشافي"], chair:""},
+
+  // ==================== الأحد 1447/12/28 ====================
+  {day:"الأحد", date:"1447/12/28 هـ", period:"الأولى 08:00", course:"فيزياء 101", section:"43704", trainees:33, hall:"1550610107", monitors:["ماهر الحربي","ضيف الله القرني"], chair:"أ. محمد مشبب"},
+  {day:"الأحد", date:"1447/12/28 هـ", period:"الأولى 08:00", course:"فيزياء 101", section:"43340", trainees:34, hall:"1550610107", monitors:["منصور القحطاني"], chair:""},
+  {day:"الأحد", date:"1447/12/28 هـ", period:"الأولى 08:00", course:"فيزياء 101", section:"43631", trainees:40, hall:"الأنشطة", monitors:["سعيد محسن","أحمد القحطاني"], chair:""},
+  {day:"الأحد", date:"1447/12/28 هـ", period:"الأولى 08:00", course:"فيزياء 101", section:"43387", trainees:40, hall:"الأنشطة", monitors:["سعد علي القحطاني"], chair:""},
+  {day:"الأحد", date:"1447/12/28 هـ", period:"الأولى 08:00", course:"فيزياء 101", section:"43675", trainees:30, hall:"1550510108", monitors:["يحي راجح","أحمد الشهري"], chair:""},
+  {day:"الأحد", date:"1447/12/28 هـ", period:"الأولى 08:00", course:"فيزياء 101", section:"43432", trainees:39, hall:"1550510108", monitors:["مساعد الحارثي"], chair:""},
+
+  {day:"الأحد", date:"1447/12/28 هـ", period:"الثانية 10:00", course:"مبادئ شبكات الحاسب", section:"51058", trainees:25, hall:"الأنشطة", monitors:["أحمد مباركي"], chair:"م. سعيد ال عمرة"},
+  {day:"الأحد", date:"1447/12/28 هـ", period:"الثانية 10:00", course:"مبادئ شبكات الحاسب", section:"51087", trainees:26, hall:"الأنشطة", monitors:["عبدالرحمن طوهري"], chair:""},
+  {day:"الأحد", date:"1447/12/28 هـ", period:"الثانية 10:00", course:"مبادئ شبكات الحاسب", section:"51039", trainees:30, hall:"الأنشطة", monitors:["سلطان الشهراني"], chair:""},
+  {day:"الأحد", date:"1447/12/28 هـ", period:"الثانية 10:00", course:"مبادئ الكهرباء والالكترونيات", section:"53384", trainees:27, hall:"1550510108", monitors:["ذاكر محمد قاسم","سعد ال سفران"], chair:"م. محمد بهوش"},
+  {day:"الأحد", date:"1447/12/28 هـ", period:"الثانية 10:00", course:"مبادئ الكهرباء والالكترونيات", section:"70599", trainees:28, hall:"1550510108", monitors:["علي أبو سبعه"], chair:""},
+  {day:"الأحد", date:"1447/12/28 هـ", period:"الثانية 10:00", course:"مبادئ الكهرباء والالكترونيات", section:"53371", trainees:38, hall:"1550610107", monitors:["خالد عدينان","حسن مشافي"], chair:""},
+  {day:"الأحد", date:"1447/12/28 هـ", period:"الثانية 10:00", course:"مبادئ الكهرباء والالكترونيات", section:"53405", trainees:34, hall:"1550610107", monitors:["علي ال جزاع"], chair:""},
+
+  // ==================== الاثنين 1447/12/29 ====================
+  {day:"الاثنين", date:"1447/12/29 هـ", period:"الأولى 08:00", course:"أساسيات برمجة الحاسب", section:"51114", trainees:25, hall:"1550610107", monitors:["فيصل معوضة","سعيد محسن"], chair:"م. سعيد ال عمرة"},
+  {day:"الاثنين", date:"1447/12/29 هـ", period:"الأولى 08:00", course:"أساسيات برمجة الحاسب", section:"51182", trainees:30, hall:"1550610107", monitors:["منصور القحطاني"], chair:""},
+  {day:"الاثنين", date:"1447/12/29 هـ", period:"الأولى 08:00", course:"نظام التعليق والتوجية", section:"53639", trainees:30, hall:"1550210111", monitors:["ماهر الحربي","مازن الزهراني"], chair:"م. محمد بهوش"},
+  {day:"الاثنين", date:"1447/12/29 هـ", period:"الأولى 08:00", course:"رياضيات 101 (دعم فني)", section:"43326", trainees:31, hall:"الأنشطة", monitors:["يحي راجح","ضيف الله القرني"], chair:"أ. محمد مشبب"},
+  {day:"الاثنين", date:"1447/12/29 هـ", period:"الأولى 08:00", course:"رياضيات 101 (دعم فني)", section:"43423", trainees:39, hall:"الأنشطة", monitors:["أحمد الشهري"], chair:""},
+  {day:"الاثنين", date:"1447/12/29 هـ", period:"الأولى 08:00", course:"رياضيات 101 (دعم فني)", section:"43445", trainees:35, hall:"1550210104", monitors:["أحمد القحطاني","فارس دولان"], chair:""},
+
+  {day:"الاثنين", date:"1447/12/29 هـ", period:"الثانية 10:00", course:"السلوك الوظيفي والمستقبل المهني", section:"43572", trainees:34, hall:"الأنشطة", monitors:["سعد علي القحطاني","علي ال جزاع"], chair:"أ. محمد مشبب"},
+  {day:"الاثنين", date:"1447/12/29 هـ", period:"الثانية 10:00", course:"السلوك الوظيفي والمستقبل المهني", section:"43589", trainees:29, hall:"الأنشطة", monitors:["مساعد الحارثي"], chair:""},
+  {day:"الاثنين", date:"1447/12/29 هـ", period:"الثانية 10:00", course:"السلوك الوظيفي والمستقبل المهني", section:"43789", trainees:32, hall:"1550210104", monitors:["أحمد مباركي","خالد عدينان"], chair:""},
+
+  // ==================== الثلاثاء 1448/01/01 ====================
+  {day:"الثلاثاء", date:"1448/01/01 هـ", period:"الأولى 08:00", course:"دوائر رقمية", section:"51094", trainees:25, hall:"الأنشطة", monitors:["عبدالرحمن طوهري"], chair:"م. سعيد ال عمرة"},
+  {day:"الثلاثاء", date:"1448/01/01 هـ", period:"الأولى 08:00", course:"دوائر رقمية", section:"51065", trainees:26, hall:"الأنشطة", monitors:["سلطان الشهراني"], chair:""},
+  {day:"الثلاثاء", date:"1448/01/01 هـ", period:"الأولى 08:00", course:"دوائر رقمية", section:"51045", trainees:31, hall:"الأنشطة", monitors:["علي أبو سبعه"], chair:""},
+  {day:"الثلاثاء", date:"1448/01/01 هـ", period:"الأولى 08:00", course:"الأنظمة الكهربائية والالكترونية", section:"53500", trainees:16, hall:"1550610107", monitors:["سعد ال سفران","حسن مشافي"], chair:"م. محمد بهوش"},
+  {day:"الثلاثاء", date:"1448/01/01 هـ", period:"الأولى 08:00", course:"الأنظمة الكهربائية والالكترونية", section:"53502", trainees:20, hall:"1550610107", monitors:["عبدالرحمن طوهري","ذاكر محمد قاسم"], chair:""},
+
+  {day:"الثلاثاء", date:"1448/01/01 هـ", period:"الثانية 10:00", course:"انجليزي 101", section:"43647", trainees:38, hall:"1550610107", monitors:["فيصل معوضة","سعيد محسن"], chair:"أ. محمد مشبب"},
+  {day:"الثلاثاء", date:"1448/01/01 هـ", period:"الثانية 10:00", course:"انجليزي 101", section:"43454", trainees:37, hall:"1550610107", monitors:["أحمد مباركي"], chair:""},
+  {day:"الثلاثاء", date:"1448/01/01 هـ", period:"الثانية 10:00", course:"انجليزي 101", section:"43412", trainees:40, hall:"الأنشطة", monitors:["ماهر الحربي","فارس دولان"], chair:""},
+  {day:"الثلاثاء", date:"1448/01/01 هـ", period:"الثانية 10:00", course:"انجليزي 101", section:"43361", trainees:34, hall:"الأنشطة", monitors:["خالد عدينان"], chair:""},
+  {day:"الثلاثاء", date:"1448/01/01 هـ", period:"الثانية 10:00", course:"انجليزي 101", section:"43721", trainees:34, hall:"1550510108", monitors:["يحي راجح","ضيف الله القرني"], chair:""},
+  {day:"الثلاثاء", date:"1448/01/01 هـ", period:"الثانية 10:00", course:"انجليزي 101", section:"43668", trainees:28, hall:"1550510108", monitors:["مازن الزهراني"], chair:""},
+  {day:"الثلاثاء", date:"1448/01/01 هـ", period:"الثانية 10:00", course:"انجليزي 103", section:"43567", trainees:30, hall:"1550210111", monitors:["منصور القحطاني","سعد علي القحطاني"], chair:""},
+  {day:"الثلاثاء", date:"1448/01/01 هـ", period:"الثانية 10:00", course:"انجليزي 103", section:"43563", trainees:25, hall:"1550210104", monitors:["علي ال جزاع","مساعد الحارثي"], chair:""},
+  {day:"الثلاثاء", date:"1448/01/01 هـ", period:"الثانية 10:00", course:"انجليزي 103", section:"43786", trainees:37, hall:"1550220207", monitors:["أحمد القحطاني","أحمد الشهري"], chair:""},
+];
+
+// ============================================================
+//  Helper Functions
+// ============================================================
+function getAllMonitors() {
+  const set = new Set();
+  data.forEach(r => r.monitors.forEach(m => set.add(m)));
+  // chair names too if they appear as monitors elsewhere - already included
+  return [...set].sort();
+}
+
+function getMonitorData(name) {
+  return data.filter(r => r.monitors.some(m => m === name));
+}
+
+function isChair(name) {
+  return data.some(r => r.chair === name);
+}
+
+function getChairSessions(name) {
+  return data.filter(r => r.chair === name);
+}
+
+function countTrainees(sessions) {
+  return sessions.reduce((s, r) => s + (r.trainees || 0), 0);
+}
+
+// Group by day+date
+function groupByDay(sessions) {
+  const map = {};
+  sessions.forEach(r => {
+    const key = r.day + ' ' + r.date;
+    if (!map[key]) map[key] = { day: r.day, date: r.date, items: [] };
+    map[key].items.push(r);
+  });
+  return Object.values(map);
+}
+
+function periodClass(period) {
+  return period.includes('الأولى') ? 'period-1' : 'period-2';
+}
+
+function periodBadge(period) {
+  if (period.includes('الأولى')) return '<span class="period-badge period-1-badge">⏰ الفترة الأولى</span>';
+  return '<span class="period-badge period-2-badge">⏰ الفترة الثانية</span>';
+}
+
+function initials(name) {
+  const parts = name.trim().split(' ');
+  return parts.length >= 2 ? parts[0][0] + parts[1][0] : parts[0][0];
+}
+
+// ============================================================
+//  Render Functions
+// ============================================================
+function renderAllMonitors() {
+  const list = document.getElementById('allMonitorsList');
+  const monitors = getAllMonitors();
+  list.innerHTML = monitors.map(m => {
+    const count = getMonitorData(m).length;
+    const chairCount = getChairSessions(m).length;
+    return `<div class="monitor-chip" onclick="selectMonitor('${m}')">
+      <div class="chip-avatar">${initials(m)}</div>
+      <div>
+        <div class="chip-name">${m}</div>
+        <div class="chip-count">📋 ${count} لجنة${chairCount > 0 ? ' &nbsp;👑 رئيس' : ''}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderQuickFilters() {
+  const qf = document.getElementById('quickFilters');
+  const days = [...new Set(data.map(r => r.day + '|' + r.date))];
+  qf.innerHTML = `<button class="quick-btn active" onclick="filterDay('all', this)">🗓️ كل الأيام</button>` +
+    days.map(d => {
+      const [day] = d.split('|');
+      return `<button class="quick-btn" onclick="filterDay('${d}', this)">${day}</button>`;
+    }).join('');
+}
+
+let currentMonitor = '';
+let currentDayFilter = 'all';
+
+function filterDay(dayKey, btn) {
+  currentDayFilter = dayKey;
+  document.querySelectorAll('.quick-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (currentMonitor) renderMonitor(currentMonitor);
+}
+
+function selectMonitor(name) {
+  document.getElementById('searchInput').value = name;
+  searchMonitor();
+}
+
+function searchMonitor() {
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) {
+    showWelcome();
+    return;
+  }
+
+  // Find best matches
+  const all = getAllMonitors();
+  const matches = all.filter(m => m.includes(q));
+
+  if (matches.length === 0) {
+    showNoResults();
+    return;
+  }
+
+  if (matches.length === 1) {
+    renderMonitor(matches[0]);
+  } else {
+    // show list of matches
+    renderMatchList(matches, q);
+  }
+}
+
+function renderMatchList(matches, q) {
+  document.getElementById('welcomeScreen').style.display = 'none';
+  document.getElementById('noResults').classList.remove('visible');
+  document.getElementById('profileCard').classList.remove('visible');
+  document.getElementById('statsBar').style.display = 'none';
+  document.getElementById('exportBar').style.display = 'none';
+
+  const container = document.getElementById('resultsContainer');
+  container.innerHTML = `
+    <div style="margin-bottom:15px; color:#aaa;">تم العثور على <span style="color:#ffd200">${matches.length}</span> نتائج:</div>
+    <div class="all-monitors">
+      ${matches.map(m => {
+        const count = getMonitorData(m).length;
+        return `<div class="monitor-chip" onclick="selectMonitor('${m}')">
+          <div class="chip-avatar">${initials(m)}</div>
+          <div>
+            <div class="chip-name">${m.replace(q, `<span class="highlight">${q}</span>`)}</div>
+            <div class="chip-count">📋 ${count} لجنة</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function renderMonitor(name) {
+  currentMonitor = name;
+  document.getElementById('welcomeScreen').style.display = 'none';
+  document.getElementById('noResults').classList.remove('visible');
+
+  let sessions = getMonitorData(name);
+  const chairSessions = getChairSessions(name);
+
+  // Day filter
+  if (currentDayFilter !== 'all') {
+    const [day, date] = currentDayFilter.split('|');
+    sessions = sessions.filter(r => r.day === day && r.date === date);
+  }
+
+  // Stats
+  const totalSessions = getMonitorData(name).length;
+  const totalTrainees = countTrainees(getMonitorData(name));
+  const totalDays = new Set(getMonitorData(name).map(r => r.day)).size;
+  const isChairBool = chairSessions.length > 0;
+
+  // Profile
+  const profileCard = document.getElementById('profileCard');
+  profileCard.classList.add('visible');
+  profileCard.innerHTML = `
+    <div class="profile-header">
+      <div class="avatar">${initials(name)}</div>
+      <div class="profile-info">
+        <h2>👤 ${name}</h2>
+        <p>${isChairBool ? '👑 رئيس لجنة ومراقب' : '🔍 مراقب'}</p>
+        <div class="badges">
+          <span class="badge badge-sessions">📋 ${totalSessions} لجنة</span>
+          <span class="badge badge-trainees">👥 ${totalTrainees} متدرب</span>
+          <span class="badge" style="background:rgba(159,122,234,0.2);color:#9f7aea;border:1px solid #9f7aea">🗓️ ${totalDays} أيام</span>
+          ${isChairBool ? `<span class="badge badge-chairs">👑 رئيس في ${chairSessions.length} لجنة</span>` : ''}
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Stats bar
+  const statsBar = document.getElementById('statsBar');
+  statsBar.style.display = 'flex';
+  statsBar.innerHTML = `
+    <div class="stat-card"><div class="num">${totalSessions}</div><div class="lbl">إجمالي اللجان</div></div>
+    <div class="stat-card"><div class="num">${totalTrainees}</div><div class="lbl">إجمالي المتدربين</div></div>
+    <div class="stat-card"><div class="num">${totalDays}</div><div class="lbl">أيام الاختبار</div></div>
+    <div class="stat-card"><div class="num">${chairSessions.length}</div><div class="lbl">رئاسة لجان</div></div>
+  `;
+
+  document.getElementById('exportBar').style.display = 'flex';
+
+  // Sessions
+  const container = document.getElementById('resultsContainer');
+
+  if (sessions.length === 0) {
+    container.innerHTML = `<div style="text-align:center;padding:30px;color:#888;">لا توجد لجان في هذا اليوم</div>`;
+    return;
+  }
+
+  const grouped = groupByDay(sessions);
+
+  container.innerHTML = grouped.map(g => `
+    <div class="day-section">
+      <div class="day-header">📅 ${g.day} — ${g.date}</div>
+      <div class="session-cards">
+        ${g.items.map(r => {
+          const isChairHere = r.chair === name;
+          const otherMonitors = r.monitors.filter(m => m !== name);
+          return `
+          <div class="session-card ${periodClass(r.period)}">
+            <div class="session-time">
+              ${periodBadge(r.period)}
+              ${isChairHere ? '<span class="role-tag role-chair">👑 رئيس اللجنة</span>' : '<span class="role-tag role-monitor">🔍 مراقب</span>'}
+            </div>
+            <h3>📚 ${r.course}</h3>
+            <div class="session-meta">
+              <div class="meta-row"><span class="meta-icon">🏷️</span><span>الشعبة: <strong>${r.section}</strong></span></div>
+              <div class="meta-row"><span class="meta-icon">🏛️</span><span>القاعة: <strong>${r.hall}</strong></span></div>
+              ${r.trainees ? `<div class="meta-row"><span class="meta-icon">👥</span><span>المتدربون: <strong>${r.trainees}</strong></span></div>` : ''}
+              ${r.chair && !isChairHere ? `<div class="meta-row"><span class="meta-icon">👑</span><span>رئيس اللجنة: <strong>${r.chair}</strong></span></div>` : ''}
+              ${otherMonitors.length > 0 ? `<div class="meta-row"><span class="meta-icon">🤝</span><span>مراقبون آخرون: ${otherMonitors.join('، ')}</span></div>` : ''}
+              ${r.institute ? '<div class="meta-row"><span class="meta-icon">🏫</span><span style="color:#f7971e">لجنة المعهد</span></div>' : ''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function showWelcome() {
+  currentMonitor = '';
+  document.getElementById('welcomeScreen').style.display = 'block';
+  document.getElementById('profileCard').classList.remove('visible');
+  document.getElementById('statsBar').style.display = 'none';
+  document.getElementById('exportBar').style.display = 'none';
+  document.getElementById('resultsContainer').innerHTML = '';
+  document.getElementById('noResults').classList.remove('visible');
+}
+
+function showNoResults() {
+  document.getElementById('welcomeScreen').style.display = 'none';
+  document.getElementById('profileCard').classList.remove('visible');
+  document.getElementById('statsBar').style.display = 'none';
+  document.getElementById('exportBar').style.display = 'none';
+  document.getElementById('resultsContainer').innerHTML = '';
+  document.getElementById('noResults').classList.add('visible');
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  currentDayFilter = 'all';
+  document.querySelectorAll('.quick-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === 0);
+  });
+  showWelcome();
+}
+
+function copySchedule() {
+  if (!currentMonitor) return;
+  const sessions = getMonitorData(currentMonitor);
+  let text = `جدول المراقب: ${currentMonitor}\n${'='.repeat(40)}\n`;
+  const grouped = groupByDay(sessions);
+  grouped.forEach(g => {
+    text += `\n📅 ${g.day} — ${g.date}\n`;
+    g.items.forEach(r => {
+      text += `  • ${r.period} | ${r.course} | شعبة ${r.section} | قاعة ${r.hall}`;
+      if (r.trainees) text += ` | ${r.trainees} متدرب`;
+      if (r.chair === currentMonitor) text += ' | 👑 رئيس اللجنة';
+      text += '\n';
+    });
+  });
+  navigator.clipboard.writeText(text).then(() => {
+    alert('✅ تم نسخ الجدول بنجاح!');
+  });
+}
+
+// ============================================================
+//  Init
+// ============================================================
+renderAllMonitors();
+renderQuickFilters();
+</script>
+</body>
+</html>
